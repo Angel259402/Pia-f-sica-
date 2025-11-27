@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Óptica – Onda Refractada</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #efefef;
+        display: flex;
+        justify-content: center;
+        padding: 40px;
+    }
+
+    .contenedor {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        display: flex;
+        gap: 20px;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+    }
+
+    .panel {
+        width: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    input {
+        padding: 8px;
+        width: 100%;
+    }
+
+    #salida {
+        margin-top: 10px;
+        font-weight: bold;
+        color: blue;
+    }
+
+    canvas {
+        border: 1px solid #333;
+        background: #fff;
+    }
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+    
+    <div class="panel">
+        <label>Índice medio 1 (n₁):</label>
+        <input type="number" id="n1" value="1" step="0.01">
+
+        <label>Índice medio 2 (n₂):</label>
+        <input type="number" id="n2" value="1.5" step="0.01">
+
+        <label>Ángulo incidente (°):</label>
+        <input type="number" id="angulo" value="30">
+
+        <div id="salida">Ángulo refractado: —</div>
+
+        <button onclick="actualizar()">Actualizar</button>
+    </div>
+
+    
+    <canvas id="canvas" width="700" height="400"></canvas>
+
+</div>
+
+
+<script>
+
+
+function actualizar() {
+    const n1 = parseFloat(document.getElementById("n1").value);
+    const n2 = parseFloat(document.getElementById("n2").value);
+    const angInc = parseFloat(document.getElementById("angulo").value) * Math.PI / 180;
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    /* Línea divisoria entre los medios */
+    const yMedio = 200;
+    ctx.beginPath();
+    ctx.moveTo(0, yMedio);
+    ctx.lineTo(canvas.width, yMedio);
+    ctx.strokeStyle = "black";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    
+    let angRefractado;
+    const sinRefr = (n1 / n2) * Math.sin(angInc);
+
+    if (Math.abs(sinRefr) > 1) {
+        document.getElementById("salida").textContent = "Ángulo refractado: (TIR) Reflexión total";
+        angRefractado = null;
+    } else {
+        angRefractado = Math.asin(sinRefr);
+        document.getElementById("salida").textContent =
+            "Ángulo refractado: " + (angRefractado * 180 / Math.PI).toFixed(2) + "°";
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(350, yMedio);  
+    ctx.lineTo(350 - 200 * Math.sin(angInc), yMedio - 200 * Math.cos(angInc));
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    if (angRefractado !== null) {
+        ctx.beginPath();
+        ctx.moveTo(350, yMedio);
+        ctx.lineTo(350 + 200 * Math.sin(angRefractado), yMedio + 200 * Math.cos(angRefractado));
+        ctx.strokeStyle = "blue";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
+
+
+    const λ0 = 80; 
+
+    const λ1 = λ0 / n1;
+    const λ2 = λ0 / n2;
+
+    ctx.strokeStyle = "#aa0000";
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x++) {
+        const y = yMedio - 40 * Math.sin((x / λ1) * 2 * Math.PI);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = "#0000aa";
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x++) {
+        const y = yMedio + 40 * Math.sin((x / λ2) * 2 * Math.PI);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+}
+</script>
+
+</body>
+</html>
